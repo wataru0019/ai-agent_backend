@@ -1,5 +1,8 @@
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
+import { messagingApi } from '@line/bot-sdk'
+
+const { MessagingApiClient } = messagingApi
 
 import { z } from 'zod'
 import dotenv from 'dotenv'
@@ -13,6 +16,14 @@ import { streamText as honoStreamText } from "hono/streaming"
 import fs from "fs"
 
 const app = new Hono()
+
+if (!process.env.LINE_ACCESS_TOKEN) {
+  throw new Error('LINE_ACCESS_TOKEN is not defined in environment variables');
+}
+
+const client = new MessagingApiClient({
+  channelAccessToken: process.env.LINE_ACCESS_TOKEN
+})
 
 app.get('/', (c) => {
   return c.text('Hello Hono!')
@@ -49,6 +60,26 @@ app.get('/stream', (c) => {
       await stream.sleep(5)
     }
   })
+})
+
+app.post('/webhook', async (c) => {
+  const data = await c.req.json()
+  const events = data.events
+
+  // 全てのイベントを並列処理
+  await Promise.all(
+    events.map(async (event: any) => {
+      if (event.type === 'message' && event.message.type === 'text') {
+        // おうむ返し
+        await client.replyMessage({
+          replyToken: event.replyToken,
+          messages: [{ type: 'text', text: `「${event.message.text}」と言いましたね！` }]
+        })
+      }
+    })
+  )
+
+  return c.json({ status: 'ok' })
 })
 
 serve({
