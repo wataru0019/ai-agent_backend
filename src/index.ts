@@ -70,10 +70,14 @@ app.post('/webhook', async (c) => {
   await Promise.all(
     events.map(async (event: any) => {
       if (event.type === 'message' && event.message.type === 'text') {
+        const { text } = await generateText({
+          model: anthropic("claude-haiku-4-5-20251001"),
+          prompt: event.message.text
+        })
         // おうむ返し
         await client.replyMessage({
           replyToken: event.replyToken,
-          messages: [{ type: 'text', text: `「${event.message.text}」と言いましたね！` }]
+          messages: [{ type: 'text', text: text }]
         })
       }
     })
