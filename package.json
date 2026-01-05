@@ -1,0 +1,22 @@
+{
+  "name": "agents-backend",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.2",
+    "@hono/node-server": "^1.19.6",
+    "ai": "^6.0.5",
+    "dotenv": "^17.2.3",
+    "hono": "^4.11.3",
+    "zod": "^4.3.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.17",
+    "tsx": "^4.7.1",
+    "typescript": "^5.8.3"
+  }
+}
